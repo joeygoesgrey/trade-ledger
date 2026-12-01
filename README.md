@@ -256,6 +256,78 @@ never interrogates, it's a fancier notebook and there's no moat.
 
 ---
 
+## Design / UX rules
+
+- **One question at a time.** Never a wall of questions. A non-technical user facing five
+  questions at once either guesses or gives up. The AI asks one, waits, then asks the next.
+- **Pacing and checkpoints.** After a long dump/session, collapse into a single checkpoint
+  — "today I've got 14 sales, want me write all of them?" — instead of 14 separate
+  confirmations. After a long stretch, the AI offers a break: "we don tire. I fit park this
+  one and continue tomorrow?"
+- **The JSON is internal only.** The AI's parse output is structured JSON for *us* (logs,
+  traces, parsing). The trader must never see it. JSON in, plain pidgin out.
+- **Responses mirror the trader's language.** If they type pidgin, the AI replies in
+  pidgin. If English, English. Never stiff formal English to a pidgin speaker.
+
+## Interface sketch (v1)
+
+Two panels, one screen. The **spreadsheet is the left panel** (always visible, always the
+source of truth). The **chat co-pilot is the right panel** (the hands, not the brain).
+The trader is *looking at the sheet* the whole time; the chat just mutates it.
+
+```
+┌─────────────────────────────────────┬──────────────────────────────────┐
+│  LEDGER            [today ▾] [export]│  You                              │
+│                                      │                                  │
+│  Date     Product  Qty  Price  Amt   │  ▸ /record                        │
+│  ───────  ───────  ───  ─────  ───── │  3 rice, 2 beans, Aisha don      │
+│  11-30    rice      3   4500   13500 │  collect 1 bag on credit          │
+│  11-30    beans     2   3000    6000 │                                  │
+│  11-30    rice      1   4500    4500 │  AI: make I confirm for 11-30?   │
+│                        (credit)      │      • 3 rice = ₦13,500          │
+│  11-29    sugar     5    800    4000 │      • 2 beans = ₦6,000          │
+│  ───────  ───────  ───  ─────  ───── │      • 1 rice (credit, Aisha)    │
+│  [ row the AI is working on         ] │          = ₦4,500 — she never     │
+│    highlighted live                  │          pay yet?                 │
+│                                      │                                  │
+│  Stock check (clickable ↷):          │  [Yes, correct ✓]  [No, fix ✗]   │
+│   rice: 37 left · cash should be     │                                  │
+│   ₦46,000 · but ledger shows ₦43,000 │  ▸ /ask                           │
+│   ⚠ 32 vs 30 — which one correct?    │  "how many rice I get left, and  │
+└─────────────────────────────────────┴──────────────────────────────────┘
+```
+
+**Why this shape:** the `37`, `₦46,000`, and `₦43,000` are all clickable and jump to the
+exact cells they came from. The trader watches rows appear as they confirm, so they never
+feel like the AI is doing secret math. The stock-check line at the bottom of the sheet is
+the *entire v1 analysis* — one line, not a dashboard.
+
+**Mobile (the trader's real device) collapses to:** chat on top, since the trader will
+mostly *talk* and glance at the sheet; the sheet is one tap away, full-screen, and every
+number in chat still links to its cell. On a phone, a trader will never "read a
+spreadsheet" — they'll ask. So chat-first on mobile, but the sheet must always be one tap
+away and never hidden.
+
+## Stack (v1)
+
+- **Cloudflare Workers** for the app/API edge.
+- **SQLite** (D1-compatible) for data; `meta` JSON as a TEXT column.
+- **DeepSeek (or a small cheap model)** for parse→map→read-back. **OCR is a separate,
+  cheaper, specialized model** — never route a photo through a reasoning LLM.
+- **Structured JSON logging** on every AI turn, every parse, every commit: what was input,
+  what the parser returned, what got asked, what got confirmed. This is the observability
+  layer that lets us trace a bad row back to its source. Build it *into* the loop from the
+  first line of code, not bolted on later.
+
+## Observation on access
+
+The stated path is: build a minimal version first, *then* meet the trader (access is gated
+on having something to show). This flips the usual advice — normally we'd scrape real
+ledger photos *before* code. Accept the flip, but treat the demo as the **instrument to
+collect the #1 unknown** (real pidgin / handwritten ledger samples), not as the product.
+The first thing the demo must do after the meeting is capture those samples so we can
+validate the single highest-risk piece: pidgin number parsing and ledger OCR.
+
 ## Status
 
 Idea → being pressure-tested. No code yet. This README is the living design doc (call it
