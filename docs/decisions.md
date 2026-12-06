@@ -195,6 +195,27 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
     proves identity; our `users` table holds profile/state (language, onboarded) and links
     via `firebase_uid`. Business data never lives in Firebase. *(docs/data-model.md.)*
 
+49. **[locked] OCR (deferred) uses grayscale + adaptive threshold + deskew — NOT naive
+    black-and-white binarization** (which destroys faint handwriting). The engine is a
+    **vision model**, not classic Tesseract (which is poor on handwriting). The original
+    photo is always stored. *(docs/ocr-and-cost.md.)*
+
+50. **[locked] Raw OCR text + confidence stored in `meta`; low-confidence/failed parses
+    persisted as notable logs** (decision #46 applied). *(docs/ocr-and-cost.md.)*
+
+51. **[locked] Track AI cost internally per user per month (tokens + OCR cost) in a derived
+    `usage` table; NEVER show a credits/token meter to the trader.** Flat subscription,
+    invisible internal usage. A soft internal threshold alerts the operator and may gently
+    throttle — never a scary "out of credits" wall. *(docs/ocr-and-cost.md.)*
+
+52. **[locked] DeepSeek off-peak discount only applies to background/batch jobs, never the
+    interactive record loop.** Verify current windows at build time; don't hard-code.
+    *(docs/ocr-and-cost.md.)*
+
+53. **[locked] Build core loop before auth, but include `user_id` + a stub user + per-request
+    correlation ID from day one** so auth drops in later with no schema migration.
+    *(docs/ocr-and-cost.md.)*
+
 ---
 
 *This log is the authoritative list. If a decision isn't here, it's not decided. Update it
