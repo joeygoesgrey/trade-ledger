@@ -186,6 +186,15 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
     informational logs stay in the stream and are not persisted. Retention bounds the
     persisted log (roll off old entries) — respects Cloudflare's observability limits.
 
+47. **[locked] Correlation ID = per request, generated at the edge, carried through every
+    module + every log line + the response, crossing the LLM boundary.** One request → one
+    ID → traceable end-to-end. Not "per user" (a user makes many requests). This is the
+    joining key that makes the 5-W log lines reconstructable into a single trace.
+
+48. **[locked] A `users` table EXISTS — Firebase auth does NOT replace it.** Firebase
+    proves identity; our `users` table holds profile/state (language, onboarded) and links
+    via `firebase_uid`. Business data never lives in Firebase. *(docs/data-model.md.)*
+
 ---
 
 *This log is the authoritative list. If a decision isn't here, it's not decided. Update it

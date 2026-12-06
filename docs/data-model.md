@@ -13,6 +13,16 @@ erDiagram
     locations ||--o{ ledger_entries : "happens at"
     parties ||--o{ payments : "pays / is paid"
     ledger_entries ||--o{ payments : "settles credit"
+    users ||--o{ ledger_entries : "owns"
+
+    users {
+        uuid id PK
+        text firebase_uid "UK, unique"
+        text language "pge|en"
+        boolean onboarded
+        timestamp created_at
+        timestamp updated_at
+    }
 
     parties {
         uuid id PK
@@ -57,6 +67,7 @@ erDiagram
         text type "sale|expense|payment|damage|opening_stock|opening_receivable|opening_payable"
         boolean is_credit
         text status "active|void"
+        uuid user_id FK "owner"
         json meta "input_source, raw_text, note, confidence"
     }
 
@@ -74,6 +85,24 @@ erDiagram
 ```
 
 ## Table-by-table, with integrity & normalization
+
+### `users` — who owns the ledger (the bridge to Firebase identity)
+
+| column | type | constraint |
+|--------|------|-----------|
+| `id` | uuid | PK |
+| `firebase_uid` | text | NOT NULL, UNIQUE (links to Firebase Auth) |
+| `language` | text | `pge` \| `en` (default `pge`) |
+| `onboarded` | boolean | NOT NULL, default false |
+| `created_at` | timestamp | NOT NULL, default now |
+| `updated_at` | timestamp | NOT NULL, default now, bumped on change |
+
+- **Why this table exists:** Firebase Auth proves *who you are* (identity), but it does
+  **not** know about your language, onboarding state, or ledger. Our `users` table holds
+  that app-specific state. `firebase_uid` is the join between Firebase's identity and our
+  data. **Business data never lives in Firebase.**
+- **Entity integrity:** `id` PK; `firebase_uid` UNIQUE (one row per Firebase identity).
+- The `user_id` FK appears on `ledger_entries` so every row is traceable to its owner.
 
 ### `parties` — people we do business with (customers & suppliers)
 
@@ -154,6 +183,7 @@ here. **Inventory and balances are *derived* from this table — never stored se
 | `type` | text | enum (see below) |
 | `is_credit` | boolean | NOT NULL, default false |
 | `status` | text | `active` \| `void` (only mutable field) |
+| `user_id` | uuid FK → users | NOT NULL (owner of this row) |
 | `meta` | json/text | annotations only |
 
 - **Domain integrity (the big one):** `qty >= 0`, `unit_price >= 0`, `amount = qty *
