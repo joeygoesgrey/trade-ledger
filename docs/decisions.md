@@ -254,3 +254,12 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
 
 *This log is the authoritative list. If a decision isn't here, it's not decided. Update it
 in the same commit as the change it records.*
+
+62. **[locked] v1 has NO `import_batches` table and NO server side draft.** The unconfirmed
+    draft lives in browser storage. Losing it on cleared data, a private tab, or another
+    device is accepted for v1. Batch table and server drafts move to v2.
+
+63. **[locked] Duplicate send in v1 is handled by disabling the correct button after one tap,
+    plus void as recovery.** The server stores no send key, so a network retry can write
+    twice; the trader voids the extra row, which the void flow already supports. Revisit if
+    it actually bites.
