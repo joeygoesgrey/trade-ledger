@@ -216,6 +216,17 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
     correlation ID from day one** so auth drops in later with no schema migration.
     *(docs/ocr-and-cost.md.)*
 
+54. **[locked] Images live in object storage (Cloudflare R2), never in D1.** The DB holds a
+    pointer (`meta.image_ref` / batch record). *(docs/ocr-and-cost.md.)*
+
+55. **[locked] Photo batches are transcribed ONE image per vision-model call** (child
+    correlation ID each), producing text that feeds the same parse→validate→reconcile→commit
+    loop. Max images/size are config, not hard-coded. *(docs/ocr-and-cost.md.)*
+
+56. **[locked] “OCR vs vision model” is not an either/or** — OCR is a task a vision model
+    performs. The open question is *which* model handles handwritten pidgin ledgers (Risk
+    #1), to be tested, not assumed.
+
 ---
 
 *This log is the authoritative list. If a decision isn't here, it's not decided. Update it

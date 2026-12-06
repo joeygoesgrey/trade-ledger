@@ -36,6 +36,31 @@ Never let preprocessing discard the source. Store the **original photo** so:
 - the trader can compare it against the read-back ("is this right?"), and
 - we can debug parse failures.
 
+### Image storage: object storage, not the database
+
+Images never go into D1. Use **object storage** (Cloudflare **R2** — cheap, S3-compatible,
+no egress fees). The database holds only a **pointer** (R2 key/URL) in the batch record
+and/or `meta.image_ref`. Blobs in a relational DB bloat it and slow every query.
+
+### Upload / transcribe flow
+
+```
+client uploads N images → R2
+  → creates ONE import batch (date, sold_by, user_id, correlation_id)
+  → for each image, ONE vision-model call (child correlation id):
+       vision model → raw text → parse step → proposed rows
+  → read-back per image / per batch
+  → questionnaire for anything ambiguous or low-confidence
+  → trader confirms → commit rows (each meta.image_ref → its source image)
+```
+
+- **One image per call**, not all 20 in one call: a bad photo fails alone, progress is
+  showable, cost is bounded and measurable per image.
+- **Vision output feeds the same loop** as typed input: text → `parse` → validate →
+  reconcile → commit. OCR is just another `input_source`.
+- **Caps are config, not hard-coded:** max images per batch (e.g. 20) and max file size.
+  An unlimited upload is an unlimited bill.
+
 ### Log OCR output and failures (decision #46 applied)
 
 - Store **raw OCR text + confidence** in the entry's `meta`.
@@ -80,8 +105,14 @@ DeepSeek has an off-peak discount window, but:
   deferred to off-peak without breaking the product.
 - Only **background/batch work** (nightly analytics recompute, photo backlog) can be pushed
   off-peak.
-- **The exact hours/discounts change** — verify at build time; don't hard-code a remembered
-  schedule. Treat off-peak as a nice-to-have for batch jobs, never a planning assumption.
+- **The exact hours/discounts change** — keep the price table in ONE config file and update
+  it; compute `cost = tokens × current rate`. Never hard-code a remembered schedule.
+- **Interactive cost estimates assume PEAK pricing** (the safe, higher estimate) —
+  overestimate rather than underestimate.
+- **Vision/image billing is often per-image, not per-token** — measure per call.
+
+**Whether a given vision model is good enough on handwritten pidgin ledgers is RISK #1 and
+must be tested against real photos, not assumed.**
 
 ---
 
