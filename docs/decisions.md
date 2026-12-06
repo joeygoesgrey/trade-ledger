@@ -263,3 +263,10 @@ in the same commit as the change it records.*
     plus void as recovery.** The server stores no send key, so a network retry can write
     twice; the trader voids the extra row, which the void flow already supports. Revisit if
     it actually bites.
+
+64. **[locked] A small `commits` table stops double writes.** Columns: the commit key as
+    primary key, user, created time. The key and the ledger rows are written in ONE
+    transaction, so both land or neither does. A repeat send is refused by the primary key;
+    we catch that named error and answer "already saved". Rejected: a `commit_key` column on
+    `ledger_entries`, because the ledger answers what happened in the shop, not which message
+    was already handled. This is not the v2 `import_batches` table: no drafts, no status.
