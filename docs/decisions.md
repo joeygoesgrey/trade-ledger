@@ -208,16 +208,18 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
     invisible internal usage. A soft internal threshold alerts the operator and may gently
     throttle — never a scary "out of credits" wall. *(docs/ocr-and-cost.md.)*
 
-52. **[locked] DeepSeek off-peak discount only applies to background/batch jobs, never the
-    interactive record loop.** Verify current windows at build time; don't hard-code.
-    *(docs/ocr-and-cost.md.)*
+52. **[revised by #58] DeepSeek off-peak discount only applies to background/batch jobs...**
+    *(Superseded: peak windows are narrow — 01:00–04:00 & 06:00–10:00 UTC Mon–Fri — so most
+    interactive use, including evenings, is already off-peak. See #58.)*
 
 53. **[locked] Build core loop before auth, but include `user_id` + a stub user + per-request
     correlation ID from day one** so auth drops in later with no schema migration.
     *(docs/ocr-and-cost.md.)*
 
-54. **[locked] Images live in object storage (Cloudflare R2), never in D1.** The DB holds a
-    pointer (`meta.image_ref` / batch record). *(docs/ocr-and-cost.md.)*
+54. **[locked] Images never go in D1. BUT no storage bucket is required in v1** — the typed
+    loop has no images, and (later) images can be sent straight to the vision model and
+    discarded. Add R2 only when *retention/audit* is wanted (30–90 day lifecycle).
+    *(Revised: docs/ocr-and-cost.md.)*
 
 55. **[locked] Photo batches are transcribed ONE image per vision-model call** (child
     correlation ID each), producing text that feeds the same parse→validate→reconcile→commit
@@ -226,6 +228,17 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
 56. **[locked] “OCR vs vision model” is not an either/or** — OCR is a task a vision model
     performs. The open question is *which* model handles handwritten pidgin ledgers (Risk
     #1), to be tested, not assumed.
+
+57. **[locked] Transcription is two steps: TRANSCRIBE (image → raw text) then PARSE (text →
+    rows + ambiguity list).** Questions come from the model (unreadable text) **merged with**
+    code checks (structural gaps). Answers feed back, parse re-runs. Bounded round-trip, not
+    endless chat. *(docs/ocr-and-cost.md.)*
+
+58. **[locked] DeepSeek facts (verified): off-peak = half of peak; peak = 01:00–04:00 and
+    06:00–10:00 UTC Mon–Fri only, all else off-peak (incl. weekends); vision on
+    `deepseek-flash` only; OCR API ~$0.225/1k pages; ~$0.50–$1.50/month per active trader.**
+    Flat subscription is comfortably profitable. Price table in one config file.
+    *(docs/ocr-and-cost.md.)*
 
 ---
 

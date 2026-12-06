@@ -36,11 +36,39 @@ Never let preprocessing discard the source. Store the **original photo** so:
 - the trader can compare it against the read-back ("is this right?"), and
 - we can debug parse failures.
 
-### Image storage: object storage, not the database
+### Image storage: NOT required in v1
 
-Images never go into D1. Use **object storage** (Cloudflare **R2** — cheap, S3-compatible,
-no egress fees). The database holds only a **pointer** (R2 key/URL) in the batch record
-and/or `meta.image_ref`. Blobs in a relational DB bloat it and slow every query.
+Images never go into D1 (blobs in a relational DB bloat it and slow every query). But a
+bucket is **also not required** for v1:
+
+- v1's core loop is **typed input only** — there are no images at all.
+- When OCR lands, the **client can send the image straight to the vision model** (e.g.
+  base64 in the request) and the server can **discard it**. The client already holds the
+  photo — that's where the trader compares it against the read-back.
+- Object storage (Cloudflare **R2**) buys **retention**: “show me the photo from three
+  weeks ago”, re-parsing a failed image, evidence in a dispute. That is *deferred* value,
+  not v1 value. Cost is not the constraint (R2 free tier ~10GB); **complexity** is.
+
+**Rule:** no bucket in v1. When OCR arrives, choose per need — process-and-discard
+(simplest) or R2 with a 30–90 day lifecycle expiry (audit + re-parse, still cheap). Add the
+bucket when the *retention* is wanted, not before. If used, the DB holds only a **pointer**
+(`meta.image_ref`), never the image.
+
+### Two distinct steps (don't conflate them)
+
+**Step 1 — TRANSCRIBE:** image → raw text (vision model or OCR API). Per image. No
+questions yet.
+
+**Step 2 — PARSE:** raw text → **structured rows + a list of ambiguities**. This is where
+clarifying questions *originate*.
+
+Questions come from **two sources, merged**:
+- the model flags what it couldn't read (smudged number, unclear line), and
+- our **code** flags structural gaps (unknown product, missing price, qty mismatch).
+
+They are merged into **one short question list**, asked one at a time; the trader's answers
+are fed back and the parse **re-runs** to produce final rows. This is a **bounded
+round-trip**, not an endless chat — which is what keeps context small.
 
 ### Upload / transcribe flow
 
@@ -98,21 +126,26 @@ loop, a giant image storm, abuse). Soft internal threshold per user/month →
 (a) alert the operator, (b) if egregious, softly throttle or offer the gentle "let's take a
 break" (which doubles as cost control). **Never a scary "out of credits" wall.**
 
-### DeepSeek off-peak pricing — caveat
+### DeepSeek pricing (verified from the live pricing page — may change)
 
-DeepSeek has an off-peak discount window, but:
-- The **record loop is interactive** — the trader waits for the read-back *now*. Cannot be
-  deferred to off-peak without breaking the product.
-- Only **background/batch work** (nightly analytics recompute, photo backlog) can be pushed
-  off-peak.
-- **The exact hours/discounts change** — keep the price table in ONE config file and update
-  it; compute `cost = tokens × current rate`. Never hard-code a remembered schedule.
-- **Interactive cost estimates assume PEAK pricing** (the safe, higher estimate) —
-  overestimate rather than underestimate.
-- **Vision/image billing is often per-image, not per-token** — measure per call.
+| | off-peak | peak |
+|---|---|---|
+| Input /1M tokens (cache miss) | $0.15 | $0.30 |
+| Output /1M tokens | $0.60 | $1.20 |
 
-**Whether a given vision model is good enough on handwritten pidgin ledgers is RISK #1 and
-must be tested against real photos, not assumed.**
+- **Off-peak is exactly half of peak.**
+- **Peak = 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri only** (excl. Chinese public holidays).
+  Everything else, **including all weekends, is off-peak.** In WAT (UTC+1): 02:00–05:00 and
+  07:00–11:00. **Evening recording is off-peak = half price.**
+- **Vision is supported on `deepseek-flash` (not on `deepseek-v4-pro`).** Photo work must use
+  Flash.
+- **Dedicated OCR / file-parsing API: $0.225 per 1,000 pages** (~0.02¢/page) — the cheap,
+  specialized OCR path. Likely best for printed text; handwriting quality must be tested.
+- ASR (speech-to-text): ~$0.116/hour — voice notes are cheap too.
+- **Estimates for one trader:** a 20-image batch ≈ 40k input + 20k output ≈ **$0.04 peak /
+  $0.02 off-peak**. Daily recording for a month ≈ **$0.50–$1.50/month** worst case. A flat
+  subscription is comfortably profitable.
+- Keep the **price table in one config file** and update it; never hard-code.
 
 ---
 
