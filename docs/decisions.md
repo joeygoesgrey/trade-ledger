@@ -236,9 +236,19 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
 
 58. **[locked] DeepSeek facts (verified): off-peak = half of peak; peak = 01:00–04:00 and
     06:00–10:00 UTC Mon–Fri only, all else off-peak (incl. weekends); vision on
-    `deepseek-flash` only; OCR API ~$0.225/1k pages; ~$0.50–$1.50/month per active trader.**
-    Flat subscription is comfortably profitable. Price table in one config file.
-    *(docs/ocr-and-cost.md.)*
+    `deepseek-flash` only; OCR API ~$0.225/1k pages.** Flat subscription is comfortable.
+    Price table in one config file. *(docs/ocr-and-cost.md.)*
+
+59. **[locked] Questions come from three merged sources: missing fields, model-declared
+    uncertainty, and CODE-detected implausibility.** Missing-fields alone cannot catch a
+    confidently-wrong figure. *(docs/read-back.md.)*
+
+60. **[locked] Read-back on EVERY commit, never skipped.** Human confirmation is the only
+    backstop against plausible-but-wrong numbers. "Shared understanding" = trader confirms
+    the read-back, not "columns filled". *(docs/read-back.md.)*
+
+61. **[locked] Before commit = draft (free edits); after commit = void + correction row.**
+    *(docs/read-back.md.)*
 
 ---
 
