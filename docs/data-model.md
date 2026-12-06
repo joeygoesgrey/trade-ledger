@@ -19,14 +19,18 @@ erDiagram
         text name
         text phone "nullable"
         text kind "customer|supplier (enum)"
+        timestamp created_at
+        timestamp updated_at
     }
 
     products {
         uuid id PK
         text name
         text unit "free-text, e.g. bag/crate/pair"
-        numeric default_price "nullable — prompt only"
+        numeric default_price "prompt-only hint, never retroactive"
         integer reorder_threshold "optional, default 0"
+        timestamp created_at
+        timestamp updated_at
     }
 
     locations {
@@ -34,11 +38,15 @@ erDiagram
         text name "user-named, e.g. Shop 1 / Warehouse"
         text note "nullable"
         boolean active "soft delete"
+        timestamp created_at
+        timestamp updated_at
     }
 
     ledger_entries {
         uuid id PK
         date entry_date "the REAL event day"
+        timestamp created_at "when recorded (differs from entry_date)"
+        timestamp updated_at "last change (only void flip in v1)"
         uuid product_id FK "nullable for cash/payment rows"
         numeric qty "CHECK qty >= 0"
         numeric unit_price "frozen at record time"
@@ -60,6 +68,8 @@ erDiagram
         numeric amount "CHECK amount > 0"
         text note "nullable"
         json meta
+        timestamp created_at
+        timestamp updated_at
     }
 ```
 
@@ -73,6 +83,8 @@ erDiagram
 | `name` | text | NOT NULL, UNIQUE |
 | `phone` | text | NULL |
 | `kind` | text | `customer` \| `supplier` (enum/CHECK) |
+| `created_at` | timestamp | NOT NULL, default now |
+| `updated_at` | timestamp | NOT NULL, default now, bumped on change |
 
 - **Entity integrity:** `id` is a surrogate PK; `name` is the natural key (UNIQUE).
 - **3NF:** every attribute depends on the key (`id`), nothing else. Phone/kind are facts
@@ -87,8 +99,17 @@ erDiagram
 | `id` | uuid | PK |
 | `name` | text | NOT NULL, UNIQUE |
 | `unit` | text | NOT NULL, free-text (e.g. "bag", "crate", "pair") |
-| `default_price` | numeric | NULL (prompt only, never applied retroactively) |
+| `default_price` | numeric | NULL — **prompt-only hint**, never applied retroactively |
 | `reorder_threshold` | integer | NULL, default `0` (optional low-stock alert) |
+| `created_at` | timestamp | NOT NULL, default now |
+| `updated_at` | timestamp | NOT NULL, default now, bumped on change |
+
+> **Price-change rule (explicit):** the *frozen* price lives on `ledger_entries.unit_price`,
+> which is stamped on each row at record time and never changed. `default_price` here is a
+> *separate* "last known price" used ONLY as a convenience prompt for new entries ("rice
+> don change to ₦15,400 now — you wan use am?"). It is deliberately nullable and
+> non-authoritative, so a price change never silently rewrites history. `amount =
+> qty × unit_price` is enforced per-row, never derived from `default_price`.
 
 - **1NF:** no repeating groups — each product is one row, unit is a single atomic value.
 - **Domain integrity:** `reorder_threshold >= 0`.
@@ -103,6 +124,8 @@ erDiagram
 | `name` | text | NOT NULL, UNIQUE (user-named: "Shop 1", "Warehouse") |
 | `note` | text | NULL |
 | `active` | boolean | NOT NULL, default true (soft delete) |
+| `created_at` | timestamp | NOT NULL, default now |
+| `updated_at` | timestamp | NOT NULL, default now, bumped on change |
 
 - **3NF:** location facts live only here; a location change (lost a store) is one row
   edit/deactivation, not a rewrite of history.
@@ -119,6 +142,8 @@ here. **Inventory and balances are *derived* from this table — never stored se
 |--------|------|-----------|
 | `id` | uuid | PK |
 | `entry_date` | date | NOT NULL (the real event day) |
+| `created_at` | timestamp | NOT NULL, default now (when recorded — may differ from `entry_date`) |
+| `updated_at` | timestamp | NOT NULL, default now (in v1, the only bump is `active → void`) |
 | `product_id` | uuid FK → products | NULL (null for cash/payment-only rows) |
 | `qty` | numeric | `CHECK (qty >= 0)` |
 | `unit_price` | numeric | `CHECK (unit_price >= 0)` — frozen at record time |
@@ -138,6 +163,10 @@ here. **Inventory and balances are *derived* from this table — never stored se
   record a sale against a product/party that doesn't exist.
 - **Append-only:** `status: active → void` is the *only* post-commit mutation. No UPDATE to
   values. Corrections are new rows.
+- **Timestamps:** `created_at` (when recorded) vs `entry_date` (when the event happened)
+  are deliberately separate — a trader dumps yesterday's sales at 11pm, so they differ.
+  `updated_at` doubles as the void timestamp in v1, *because* void is the only possible
+  mutation (see Decisions Log for why we don't keep a separate `voided_at` yet).
 - **2NF/3NF:** everything depends on the `id` key. Product name/unit live in `products`,
   not here (avoids repetition). Party name lives in `parties`.
 
@@ -159,10 +188,12 @@ here. **Inventory and balances are *derived* from this table — never stored se
 | `id` | uuid | PK |
 | `entry_id` | uuid FK → ledger_entries | NULL (the sale/credit being settled) |
 | `party_id` | uuid FK → parties | NOT NULL |
-| `paid_date` | date | NOT NULL |
+| `paid_date` | date | NOT NULL (the real payment day) |
 | `amount` | numeric | `CHECK (amount > 0)` |
 | `note` | text | NULL |
 | `meta` | json/text | annotations |
+| `created_at` | timestamp | NOT NULL, default now |
+| `updated_at` | timestamp | NOT NULL, default now, bumped on change |
 
 - **Entity integrity:** `id` PK; a payment is its own event, never a mutation of the sale.
 - **Referential integrity:** `entry_id` and `party_id` are FKs.
