@@ -166,6 +166,18 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
 
 40. **[open] Repo name (`trade-ledger`) is a placeholder.** Rename before launch.
 
+41. **[locked] Two languages; default `pge`, switchable to `en`.** See `docs/i18n.md`.
+
+42. **[locked] i18n files organized per PAGE, not per feature.** "Feature" is too vague to
+    agree on; a page is concrete. *(docs/i18n.md.)*
+
+43. **[locked] Three kinds of text, three homes:** fixed UI → i18n files; generated
+    conversation → LLM (language flag in prompt); data → DB. Never mix them, never
+    hard-code a user-facing string. *(docs/i18n.md.)*
+
+44. **[locked] Testing: E2E primary, unit tests only for deterministic money-math.**
+    *(docs/features.md.)*
+
 ---
 
 *This log is the authoritative list. If a decision isn't here, it's not decided. Update it
