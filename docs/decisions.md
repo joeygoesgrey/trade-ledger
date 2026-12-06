@@ -178,6 +178,14 @@ Status legend: **[locked]** = settled, build to this. **[open]** = undecided, re
 44. **[locked] Testing: E2E primary, unit tests only for deterministic money-math.**
     *(docs/features.md.)*
 
+45. **[locked] Firebase handles all email (auth OTP). Brevo is dropped — redundant.**
+
+46. **[locked] Logging uses the 5 W's (who/what/when/where/why) as the shape of EVERY log
+    entry — not just reconciliation.** Stream everything live; **persist only
+    error/notable entries** (failures, anomalies, discrepancies, voids). Routine
+    informational logs stay in the stream and are not persisted. Retention bounds the
+    persisted log (roll off old entries) — respects Cloudflare's observability limits.
+
 ---
 
 *This log is the authoritative list. If a decision isn't here, it's not decided. Update it
