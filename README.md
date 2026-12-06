@@ -143,6 +143,9 @@ the sum becomes 0. `credit_status` is **derived**, not stored.
 
 ## Schema (v1)
 
+> **Full ER diagram + integrity/normalization notes: [docs/data-model.md](docs/data-model.md)**
+> (rendered diagram: [docs/images/er-diagram.svg](docs/images/er-diagram.svg))
+
 The database is normalized. The trader never sees these tables — she sees **one sheet**
 (projected from them) plus a few lenses. The AI has **no schema-creation power**; this is
 hand-designed once, with integrity enforced by constraints the AI cannot violate.
