@@ -14,6 +14,22 @@ erDiagram
     parties ||--o{ payments : "pays / is paid"
     ledger_entries ||--o{ payments : "settles credit"
     users ||--o{ ledger_entries : "owns"
+    users ||--o{ ai_usage : "spends"
+
+    ai_usage {
+        uuid id PK
+        uuid user_id FK
+        text correlation_id
+        text purpose "record|ask|transcribe|voice"
+        text model
+        integer input_tokens "default 0"
+        integer output_tokens "default 0"
+        integer pages "default 0"
+        integer seconds "default 0"
+        integer amount_micros "millionths of a dollar"
+        text price_version
+        timestamp created_at
+    }
 
     users {
         uuid id PK
@@ -237,8 +253,39 @@ here. **Inventory and balances are *derived* from this table — never stored se
 > (which sale they settle, when) and we want `entry_id` to point back. Either works; this
 > is the cleanly-normalized version.
 
-## Normalization summary
+### `ai_usage` — the AI spend meter (internal only)
 
+One row per AI call. Never shown to the trader as credits. Used for two decisions only: is
+this trader under the monthly cost ceiling, and did any single day jump enough to look at.
+
+| column | type | constraint |
+|--------|------|-----------|
+| `id` | text (uuid) | PK |
+| `user_id` | text (uuid) FK → users | NOT NULL |
+| `correlation_id` | text | NOT NULL (the request trace id) |
+| `purpose` | text | `record` \| `ask` \| `transcribe` \| `voice` (enum) |
+| `model` | text | NOT NULL (e.g. `deepseek-flash`) |
+| `input_tokens` | integer | NOT NULL, default 0, `CHECK >= 0` |
+| `output_tokens` | integer | NOT NULL, default 0, `CHECK >= 0` |
+| `pages` | integer | NOT NULL, default 0, `CHECK >= 0` (OCR bills per page) |
+| `seconds` | integer | NOT NULL, default 0, `CHECK >= 0` (speech bills per second) |
+| `amount_micros` | integer | NOT NULL, `CHECK >= 0` (millionths of a dollar) |
+| `price_version` | text | NOT NULL (date of the price list used) |
+| `created_at` | timestamp | NOT NULL, default now |
+
+- **Why the money column is in millionths of a dollar:** one OCR page costs 0.000225 dollars.
+  In cents it rounds to zero, so a thousand pages would cost nothing. Micro keeps tiny
+  calls countable. The app always displays dollars, never micro.
+- **Why amounts are stored, not derived:** deriving later needs a price history table and a
+  join, and a price edit would silently change past totals. Storing freezes each charge at
+  the price of its day; `price_version` points at the list that produced it.
+- **One row per call, not per meter.** A text call fills tokens, an OCR call fills pages, a
+  voice call fills seconds. The unused counters stay 0. `model` already names the provider.
+- **No text and no images are stored here**, only counts and money.
+- **Rare failure:** if a provider bills and the call dies before this row is written, that
+  spend is missing. This table is a meter for alerts and pricing, not billing proof.
+
+## Normalization summary
 | form | rule | how we satisfy it |
 |------|------|-------------------|
 | 1NF | atomic values, no repeating groups | scalar columns; one product per ledger row; payments split out |

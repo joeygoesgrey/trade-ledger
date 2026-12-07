@@ -276,3 +276,12 @@ in the same commit as the change it records.*
     re-sends the schema, product list and draft rows, so a session of five questions pays
     that context five times. No hard caps. Guard is a per user spend alert plus a per user
     kill switch. Revisit from real logs after two weeks with the first trader.
+
+66. **[locked] The AI spend meter is a table named `ai_usage`, one row per AI call.** Columns:
+    id, user_id, correlation_id, purpose (record|ask|transcribe|voice), model, input_tokens,
+    output_tokens, pages, seconds, amount_micros, price_version, created_at.
+    `amount_micros` means millionths of a dollar, because one OCR page costs 0.000225 dollars
+    and cents would round it to zero. The app always shows dollars, never micro.
+    Rejected along the way: a `metric` + `quantity` meter with a rate column, and a free text
+    `units_billed` column. Both were worse: the first needed more rows and a recompute, the
+    second was untyped. *(docs/data-model.md.)*
