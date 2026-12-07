@@ -286,8 +286,10 @@ in the same commit as the change it records.*
     `units_billed` column. Both were worse: the first needed more rows and a recompute, the
     second was untyped. *(docs/data-model.md.)*
 
-67. **[locked] Pricing shape: 100,000 Naira setup, first month free, then 20,000 Naira a
-    month, month to month, 14 days notice, price fixed for six months.** Setup split option
-    of 50,000 now and 50,000 after day 30. The fee breakdown is four short items per fee and
-    never an hourly rate. Hosting and AI stay inside the monthly fee; her data exports to
-    Excel at any time. *(docs/offer.md, a draft she has not seen.)*
+67. **[locked] Pricing shape: 100,000 Naira setup on day one, then 20,000 Naira on day 30
+    and every 30 days after, month to month, 14 days notice.** No free first month: the setup
+    fee already covers the build, and a free month would be a second discount. Setup split
+    option of 50,000 on day one and 50,000 on day 30. Four short items per fee, never an
+    hourly rate. Hosting and AI stay inside the monthly fee, with fair use stated. Her data
+    exports to Excel at any time. The 100,000 is named an introductory price for this first
+    pilot, with 30 days notice before any change. *(docs/offer.md, a draft she has not seen.)*
