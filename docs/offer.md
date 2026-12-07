@@ -52,7 +52,7 @@ Setup, 100,000 Naira, one time.
 
 Building the app around your own ledger format.
 
-Setting up your account with opening stock and the debts owed to you.
+Setting up your account with opening stock, debts owed to you, and debts you owe.
 
 Testing on 20 real pages from your books together with you.
 
