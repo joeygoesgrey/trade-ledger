@@ -285,3 +285,9 @@ in the same commit as the change it records.*
     Rejected along the way: a `metric` + `quantity` meter with a rate column, and a free text
     `units_billed` column. Both were worse: the first needed more rows and a recompute, the
     second was untyped. *(docs/data-model.md.)*
+
+67. **[locked] Pricing shape: 100,000 Naira setup, first month free, then 20,000 Naira a
+    month, month to month, 14 days notice, price fixed for six months.** Setup split option
+    of 50,000 now and 50,000 after day 30. The fee breakdown is four short items per fee and
+    never an hourly rate. Hosting and AI stay inside the monthly fee; her data exports to
+    Excel at any time. *(docs/offer.md, a draft she has not seen.)*
