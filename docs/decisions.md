@@ -270,3 +270,9 @@ in the same commit as the change it records.*
     we catch that named error and answer "already saved". Rejected: a `commit_key` column on
     `ledger_entries`, because the ledger answers what happened in the shop, not which message
     was already handled. This is not the v2 `import_batches` table: no drafts, no status.
+
+65. **[locked] Plan AI cost at 4.50 US dollars per trader per month.** This is a cost ceiling,
+    not a price. Reason it is far above the tidy per token math: every follow up question
+    re-sends the schema, product list and draft rows, so a session of five questions pays
+    that context five times. No hard caps. Guard is a per user spend alert plus a per user
+    kill switch. Revisit from real logs after two weeks with the first trader.
