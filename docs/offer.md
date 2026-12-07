@@ -20,7 +20,7 @@ time.
 
 The app, built around your own way of writing your book.
 
-Your account set up with your opening stock and the money people owe you.
+Your account set up with your opening stock, the money people owe you, and the money you owe others.
 
 A test on 20 real pages from your books, with you checking the results.
 
@@ -32,8 +32,8 @@ Your records always visible, always exportable to Excel.
 
 It does not replace an accountant or a tax adviser.
 
-It does not always read handwriting perfectly. It shows what it read, and you confirm before
-anything is saved.
+It does not read photos by itself in this version. You paste in text that was read for you,
+and the tool shows you what it understood before anything is saved.
 
 It does not handle more than one shop in this first version.
 
@@ -41,8 +41,10 @@ It does not send invoices, take card payments, or manage staff salaries.
 
 ## Where it runs
 
-During this first period the app runs at a free web address from our host. A custom domain
-can be added later if you want one, at its yearly cost.
+During this first period the app runs at a free web address from our host.
+
+A custom domain is optional. It is bought in your name, and you pay its yearly price
+directly. We will show you the exact price of the name you choose before anything is bought.
 
 ## How the fee is built
 
@@ -149,10 +151,26 @@ We talk first. If that fails, the law of the Federal Republic of Nigeria applies
 
 ## Agreement
 
-Signed for the client: ______________________ Date: ________
+Signed for the client:
 
-Name: ______________________
+______________________
 
-Signed for the service: ______________________ Date: ________
+Name:
 
-Name: ______________________
+______________________
+
+Date:
+
+______________________
+
+Signed for the service:
+
+______________________
+
+Name:
+
+______________________
+
+Date:
+
+______________________
