@@ -1,22 +1,26 @@
-Service Offer: Trade Ledger
+**SERVICE OFFER: TRADE LEDGER**
 
-Draft for you to read. Not legal advice.
+**PREPARED FOR:**
 
-Prepared for:
+Owner name:
 
-[Owner name]
+______________________
 
-[Business name]
+Business name:
 
-Prepared by:
+______________________
 
-[Your name]
+**PREPARED BY:**
+
+Name:
+
+______________________
 
 Date:
 
-[date]
+______________________
 
-**What this is**
+**WHAT THIS IS**
 
 A simple book keeping tool for your shop. You keep writing in your books the way you do
 today. When you are ready, you tell the tool what happened in plain words, or you paste in
@@ -26,7 +30,7 @@ shows you what it understood, and asks you about anything unclear before saving.
 You always see your own records on screen, and you can download them as an Excel file at any
 time.
 
-**What you get**
+**WHAT YOU GET**
 
 The app, built around your own way of writing your book.
 
@@ -38,7 +42,7 @@ One training session, and two weeks of fixes after that.
 
 Your records always visible, always exportable to Excel.
 
-**What it does not do**
+**WHAT IT DOES NOT DO**
 
 It does not replace an accountant or a tax adviser.
 
@@ -49,14 +53,14 @@ It does not handle more than one shop in this first version.
 
 It does not send invoices, take card payments, or manage staff salaries.
 
-**Where it runs**
+**WHERE IT RUNS**
 
 During this first period the app runs at a free web address from our host.
 
 A custom domain is optional. It is bought in your name, and you pay its yearly price
 directly. We will show you the exact price of the name you choose before anything is bought.
 
-**How the fee is built**
+**HOW THE FEE IS BUILT**
 
 Setup, 100,000 Naira, one time.
 
@@ -80,7 +84,7 @@ Someone to call when you are stuck.
 
 If you would rather split the setup, it can be 50,000 on the first day and 50,000 on day 30.
 
-**Payment**
+**PAYMENT**
 
 100,000 Naira setup on the first day.
 
@@ -93,7 +97,7 @@ Stop any month, with 14 days notice. Nothing is owed after that month.
 When you stop, you download all your records as Excel. We keep a copy for 30 days, then
 delete it.
 
-**Timeline**
+**TIMELINE**
 
 Week one and two, build and set up your opening figures.
 
@@ -103,7 +107,7 @@ Week four, training, then live.
 
 Dates move if pages or answers arrive late. We will say so early.
 
-**Changes**
+**CHANGES**
 
 One round of small changes each month is included.
 
@@ -111,7 +115,7 @@ A bigger change, such as a new feature, is quoted before any work starts.
 
 Reading photos from inside the app is a later feature, quoted when it is built.
 
-**Your data**
+**YOUR DATA**
 
 The records are yours, not ours.
 
@@ -122,13 +126,13 @@ We back up daily.
 We do not share your records with anyone, except a supplier that stores or processes them for
 us, and only to run the service.
 
-**Accuracy**
+**ACCURACY**
 
 The tool helps you keep records, and it can still be wrong. It shows you what it read and
 asks before saving, and you should check the totals before you rely on them. We are not
 liable for losses from a wrong figure you did not check.
 
-**Fair use**
+**FAIR USE**
 
 The monthly fee includes normal use of the reading and question answering service.
 
@@ -137,29 +141,29 @@ a fair amount together.
 
 We will never switch it off without talking to you first.
 
-**Support**
+**SUPPORT**
 
 Messages and calls during working hours, Monday to Saturday.
 
 Serious faults are fixed first. Small requests are queued behind them.
 
-**Price**
+**PRICE**
 
 This is the introductory price for this first pilot.
 
 We give 30 days notice before any change to it.
 
-**If either side stops**
+**IF EITHER SIDE STOPS**
 
 Either side can stop with 14 days notice.
 
 If we stop, your records stay downloadable for 30 days. If you stop, the same.
 
-**If we disagree**
+**IF WE DISAGREE**
 
 We talk first. If that fails, the law of the Federal Republic of Nigeria applies.
 
-**Agreement**
+**AGREEMENT**
 
 Signed for the client:
 
